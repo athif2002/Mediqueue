@@ -59,7 +59,7 @@ export default function AdminScreen({ onBackClick }: AdminScreenProps) {
       .update({
         current_token: newCurrentToken,
         next_token: newNextToken,
-        updated_at: new Date().toISOString()
+        //updated_at: new Date().toISOString()
       })
       .eq('id', queueState.id);
 
