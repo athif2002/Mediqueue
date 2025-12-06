@@ -63,7 +63,7 @@ export default function AdminScreen({ onBackClick }: AdminScreenProps) {
       })
       //.eq('id', queueState.id);
     .eq('id', 2);
-    print(newCurrentToken)
+    console.log(newCurrentToken);
 
     if (updateError) {
       console.error('Error advancing token:', updateError);
