@@ -48,31 +48,50 @@ export default function AdminScreen({ onBackClick }: AdminScreenProps) {
 
   const advanceNextToken = async () => {
     if (!queueState) return;
+setIsAdvancing(true);
 
-    setIsAdvancing(true);
-    setError('');
-    const newCurrentToken = queueState.current_token + 1;
-    const newNextToken = newCurrentToken + 1;
+try {
+  console.log('Advancing token — queueState:', queueState);
 
-    const { error: updateError } = await supabase
-      .from('token')
-      .update({
-        current_token: newCurrentToken,
-        next_token: newNextToken,
-        //updated_at: new Date().toISOString()
-      })
-      //.eq('id', queueState.id);
-    .eq('id', 2);
-    console.log(newCurrentToken);
-
-    if (updateError) {
-      console.error('Error advancing token:', updateError);
-      setError('Failed to advance token');
-    } else {
-      await fetchQueueState();
-    }
+  // basic guards
+  if (!queueState || (queueState.id === undefined || queueState.id === null)) {
+    console.error('queueState.id is missing:', queueState);
+    setError('Internal: missing queue id');
     setIsAdvancing(false);
-  };
+    return;
+  }
+
+  console.log('queueState.id type:', typeof queueState.id, 'value:', queueState.id);
+
+  // Perform update and return the updated row so we can inspect it
+  const { data, error } = await supabase
+    .from('token')             // confirm this is the right table name
+    .update({
+      current_token: newCurrentToken,
+      next_token: newNextToken,
+      // updated_at: new Date().toISOString()
+    })
+    .eq('id', queueState.id)
+    .select()
+    .single(); // uses .single() to get a single object back (helpful for debugging)
+
+  console.log('Supabase update result:', { data, error });
+
+  if (error) {
+    // Show full error for debugging (not just truthy)
+    console.error('Error advancing token (full):', error);
+    setError(`Failed to advance token: ${error.message || JSON.stringify(error)}`);
+  } else {
+    // Success — data should be the updated row
+    console.log('Token advanced, returned row:', data);
+    await fetchQueueState();
+  }
+} catch (err) {
+  console.error('Unexpected exception while advancing token:', err);
+  setError('Unexpected error while advancing token');
+} finally {
+  setIsAdvancing(false);
+};
 
   const updateCurrentToken = async (value: number) => {
     if (!queueState) return;
