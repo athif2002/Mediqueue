@@ -14,6 +14,21 @@ export default function AdminScreen({ onBackClick }: AdminScreenProps) {
 
   useEffect(() => {
     fetchQueueState();
+
+    const channel = supabase
+      .channel('admin_token_changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'token' },
+        () => {
+          fetchQueueState();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const fetchQueueState = async () => {
