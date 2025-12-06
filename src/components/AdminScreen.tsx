@@ -35,7 +35,7 @@ export default function AdminScreen({ onBackClick }: AdminScreenProps) {
     const { data, error } = await supabase
       .from('token')
       .select('*')
-      .order('created_at', { ascending: false })
+      //.order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
 
